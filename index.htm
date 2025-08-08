@@ -2,15 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Infinite Canvas Drop Zone</title>
+  <title>Infinite Canvas</title>
   <style>
     html, body {
       margin: 0;
       padding: 0;
-      overflow: hidden;
       height: 100%;
-      font-family: sans-serif;
+      overflow: hidden;
       background: #1e1e2f;
+      font-family: sans-serif;
       color: #fff;
     }
 
@@ -28,7 +28,7 @@
     .item {
       position: absolute;
       border: 1px solid #555;
-      padding: 4px;
+      padding: 5px;
       background: #2e2e3e;
       border-radius: 5px;
       max-width: 300px;
@@ -88,7 +88,7 @@
     }
   });
 
-  // Zoom with wheel
+  // Zoom with mouse wheel
   window.addEventListener('wheel', (e) => {
     e.preventDefault();
     const zoomFactor = 1.1;
@@ -101,13 +101,25 @@
     updateTransform();
   }, { passive: false });
 
-  // Handle drop
-  window.addEventListener('dragover', (e) => e.preventDefault());
+  // Handle dragover and drop
+  window.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    canvas.style.cursor = 'copy'; // change cursor when dragging over canvas
+  });
+
+  window.addEventListener('dragleave', (e) => {
+    e.preventDefault();
+    canvas.style.cursor = 'grab'; // reset cursor when drag leaves
+  });
+
   window.addEventListener('drop', (e) => {
     e.preventDefault();
+    canvas.style.cursor = 'grab'; // reset cursor after drop
+
     const dropX = (e.clientX - originX) / scale;
     const dropY = (e.clientY - originY) / scale;
 
+    // Handle dropped files
     if (e.dataTransfer.files.length) {
       Array.from(e.dataTransfer.files).forEach(file => {
         const reader = new FileReader();
